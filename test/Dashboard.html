@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Mental Health Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    body {
+        font-family: 'Roboto', sans-serif;
+        background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+        margin: 0;
+        padding: 0;
+        color: #004d40;
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* Floating Figure */
+    .floating-figure {
+        position: absolute;
+        left: 5%;
+        top: 20%;
+        width: 100px;
+        animation: floatInSky 8s infinite ease-in-out;
+        z-index: -1;
+        opacity: 0.2;
+    }
+
+    @keyframes floatInSky {
+        0% { transform: translateY(0); }
+        50% { transform: translateY(-50px); }
+        100% { transform: translateY(0); }
+    }
+
+    .floating-figure img {
+        width: 100%;
+        height: auto;
+    }
+
+    /* Clouds */
+    .cloud {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 50%;
+        opacity: 0.7;
+        animation: drift 20s infinite linear;
+    }
+
+    .cloud1 {
+        width: 100px;
+        height: 50px;
+        top: 15%;
+        left: 5%;
+        animation-delay: 0s;
+    }
+
+    .cloud2 {
+        width: 80px;
+        height: 40px;
+        top: 30%;
+        left: 0%;
+        animation-delay: 7s;
+    }
+
+    @keyframes drift {
+        0% { transform: translateX(-50px); }
+        100% { transform: translateX( calc(100vw + 50px) ); }
+    }
+
+    /* Login Overlay */
+    #loginOverlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+    }
+
+    .login-form {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        width: 300px;
+        text-align: center;
+    }
+
+    .login-form h2 {
+        color: #00796b;
+        margin-bottom: 20px;
+    }
+
+    .login-form input {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border-radius: 8px;
+        border: 1px solid #b2ebf2;
+    }
+
+    .login-form button {
+        width: 100%;
+        padding: 10px;
+        background: #00796b;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .login-form button:hover {
+        background: #004d40;
+    }
+
+    /* Dashboard Layout */
+    .dashboard {
+        display: flex;
+        flex: 1;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 200px;
+        background: #00796b;
+        color: white;
+        padding: 15px;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+
+    .sidebar h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 20px;
+    }
+
+    .sidebar ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .sidebar li {
+        margin: 10px 0;
+        padding: 8px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+    .sidebar li:hover, .sidebar li.active {
+        background: #004d40;
+    }
+
+    .sidebar i {
+        margin-right: 8px;
+    }
+
+    /* Main Content */
+    .main-content {
+        flex: 1;
+        padding: 15px;
+        overflow-y: auto;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .header h1 {
+        font-size: 24px;
+        color: #00796b;
+    }
+
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: white;
+        padding: 8px;
+        border-radius: 50px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .user-profile img {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+    }
+
+    .logout-btn {
+        background: #004d40;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-left: 10px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .card {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .card h3 {
+        margin: 0 0 8px;
+        color: #00796b;
+        font-size: 16px;
+    }
+
+    .card p {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0;
+        color: #004d40;
+    }
+
+    .card i {
+        font-size: 24px;
+        color: #b2ebf2;
+        margin-bottom: 8px;
+    }
+
+    /* Sections */
+    .section {
+        display: none;
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .section.active {
+        display: block;
+    }
+
+    /* Mood Tracker */
+    #moodChartContainer {
+        height: 255px;
+        margin: 15px 0;
+    }
+
+    /* Appointments Table */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 15px 0;
+    }
+
+    th, td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+
+    th {
+        background: #e0f7fa;
+        color: #00796b;
+    }
+
+    tr:hover {
+        background: #f5f5f5;
+    }
+
+    /* Resources */
+    .resources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .resource-card {
+        background: #e0f7fa;
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    /* Settings Form */
+    form {
+        max-width: 400px;
+        display: grid;
+        gap: 12px;
+    }
+
+    input, select, button {
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid #b2ebf2;
+    }
+
+    button {
+        background: #00796b;
+        color: white;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #004d40;
+    }
+
+    /* Chat Container */
+    .chat-container {
+        width: 300px;
+        height: 500px;
+        background: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        display: flex;
+        flex-direction: column;
+        margin-right: 20px;
+    }
+
+    .chat-header {
+        background: #00796b;
+        color: white;
+        padding: 12px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 16px;
+    }
+
+    .chat-body {
+        flex: 1;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow-y: auto;
+        background: #f5f5f5;
+    }
+
+    .chat-message {
+        max-width: 80%;
+        padding: 10px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .user-msg {
+        background: #00796b;
+        color: white;
+        align-self: flex-end;
+        border-bottom-right-radius: 0;
+    }
+
+    .bot-msg {
+        background: #b2ebf2;
+        color: #004d40;
+        align-self: flex-start;
+        border-bottom-left-radius: 0;
+    }
+
+    .chat-input {
+        display: flex;
+        padding: 10px;
+        background: #e0f7fa;
+        gap: 8px;
+    }
+
+    .chat-input input {
+        flex: 1;
+        padding: 10px;
+        border-radius: 20px;
+        border: 1px solid #b2ebf2;
+        font-size: 14px;
+    }
+
+    .chat-input input:focus {
+        outline: none;
+        border-color: #00796b;
+    }
+
+    .chat-input button {
+        padding: 10px 15px;
+        border-radius: 20px;
+        font-size: 14px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        body {
+            flex-direction: column;
+        }
+        .chat-container {
+            width: 100%;
+            margin: 10px 0;
+        }
+        .dashboard {
+            flex-direction: column;
+        }
+        .sidebar {
+            width: 100%;
+            height: auto;
+        }
+    }
+
+    /* Hidden by default */
+    .hidden {
+        display: none !important;
+    }
+</style>
+</head>
+<body>
+    <!-- Floating Figure -->
+    <div class="floating-figure">
+        <img src="https://cdn-icons-png.flaticon.com/512/4240/4240142.png" alt="Floating Figure">
+    </div>
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+
+    <!-- Login Overlay -->
+    <div id="loginOverlay">
+        <div class="login-form">
+            <h2>Admin Login</h2>
+            <input type="text" id="adminUsername" placeholder="Username (admin)">
+            <input type="password" id="adminPassword" placeholder="Password (admin123)">
+            <button onclick="loginAdmin()">Login</button>
+            <p id="loginError" style="color: red; display: none;">Invalid credentials!</p>
+        </div>
+    </div>
+
+    <!-- Main Content (Hidden until login) -->
+    <div id="mainContent" class="hidden">
+        <!-- Chat on the Left -->
+        <div class="chat-container">
+            <div class="chat-header">Mental Health Chat</div>
+            <div class="chat-body" id="chatBody">
+                <div class="bot-msg chat-message">Hello Admin. Monitor user interactions here.</div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Admin message...">
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+
+        <!-- Dashboard on the Right -->
+        <div class="dashboard">
+            <div class="sidebar">
+                <h2>Admin Dashboard</h2>
+                <ul>
+                    <li class="active" onclick="showSection('overview')"><i class="fas fa-home"></i> Overview</li>
+                    <li onclick="showSection('mood')"><i class="fas fa-smile"></i> User Moods</li>
+                    <li onclick="showSection('appointments')"><i class="fas fa-calendar"></i> Appointments</li>
+                    <li onclick="showSection('chat')"><i class="fas fa-comments"></i> Chat Logs</li>
+                    <li onclick="showSection('resources')"><i class="fas fa-book"></i> Manage Resources</li>
+                    <li onclick="showSection('settings')"><i class="fas fa-cog"></i> Admin Settings</li>
+                </ul>
+            </div>
+            <div class="main-content">
+                <div class="header">
+                    <h1 id="sectionTitle">Overview</h1>
+                    <div class="user-profile">
+                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Admin">
+                        <span>Admin</span>
+                        <button class="logout-btn" onclick="logoutAdmin()">Logout</button>
+                    </div>
+                </div>
+                <div id="overview" class="section active">
+                    <div class="stats-grid">
+                        <div class="card">
+                            <i class="fas fa-users"></i>
+                            <h3>Total Users</h3>
+                            <p id="totalUsers">1</p>
+                        </div>
+                        <div class="card">
+                            <i class="fas fa-heartbeat"></i>
+                            <h3>Avg Mood</h3>
+                            <p id="moodScore">75%</p>
+                        </div>
+                        <div class="card">
+                            <i class="fas fa-calendar-check"></i>
+                            <h3>Total Appointments</h3>
+                            <p id="appointmentsCount">0</p>
+                        </div>
+                        <div class="card">
+                            <i class="fas fa-comments"></i>
+                            <h3>Chat Sessions</h3>
+                            <p id="sessionsCount">0</p>
+                        </div>
+                    </div>
+                    <p>Admin view: Monitor and manage user data securely.</p>
+                </div>
+                <div id="mood" class="section">
+                    <h2>User Mood Analytics</h2>
+                    <div id="moodChartContainer">
+                        <canvas id="moodChart"></canvas>
+                    </div>
+                    <div id="moodHistory"></div>
+                </div>
+                <div id="appointments" class="section">
+                    <h2>All Appointments</h2>
+                    <table id="appointmentsTable">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Doctor</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div id="chat" class="section">
+                    <h2>Chat Logs</h2>
+                    <div id="chatHistory"></div>
+                </div>
+                <div id="resources" class="section">
+                    <h2>Manage Resources</h2>
+                    <button onclick="addResource()">Add Resource</button>
+                    <div class="resources-grid" id="resourcesGrid"></div>
+                </div>
+                <div id="settings" class="section">
+                    <h2>Admin Settings</h2>
+                    <form onsubmit="saveSettings(event)">
+                        <label>Change Password</label>
+                        <input type="password" id="newPassword" placeholder="New Password">
+                        <button type="submit">Update</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Admin Credentials (Hardcoded for demo - in real app, use secure backend)
+        const ADMIN_USER = 'admin';
+        const ADMIN_PASS = 'admin123';
+
+        
+            // Login Function
+        function loginAdmin() {
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            if (username === ADMIN_USER && password === ADMIN_PASS) {
+                document.getElementById('loginOverlay').classList.add('hidden');
+                document.getElementById('mainContent').classList.remove('hidden');
+                initAdminDashboard();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function logoutAdmin() {
+            document.getElementById('loginOverlay').classList.remove('hidden');
+            document.getElementById('mainContent').classList.add('hidden');
+            document.getElementById('adminUsername').value = '';
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        // Shared Data (For demo, assuming single user; in real: per user)
+        let moods = JSON.parse(localStorage.getItem('moods')) || [];
+        let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+        let chatMessages = JSON.parse(localStorage.getItem('chatMessages')) || [];
+        let resources = JSON.parse(localStorage.getItem('resources')) || [
+            { title: "Breathing Exercises", desc: "Simple techniques to reduce stress.", link: "#" },
+            { title: "Mindfulness Apps", desc: "Recommended apps like Headspace.", link: "#" },
+            { title: "Hotlines", desc: "24/7 support lines.", link: "#" }
+        ];
+
+        // Chat Functions (Admin can send messages, but in this demo, it's monitoring)
+        const chatBody = document.getElementById('chatBody');
+        const chatInput = document.getElementById('chatInput');
+
+        function scrollToBottom() {
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function addChatMessage(text, className) {
+            const msg = document.createElement('div');
+            msg.className = className + ' chat-message';
+            msg.textContent = text;
+            chatBody.appendChild(msg);
+            chatMessages.push({ text, type: className });
+            localStorage.setItem('chatMessages', JSON.stringify(chatMessages));
+            scrollToBottom();
+            updateOverview();
+            renderChatHistory();
+        }
+
+        function sendMessage() {
+            const userText = chatInput.value.trim().toLowerCase();
+            if (!userText) return;
+
+            addChatMessage(userText, 'user-msg'); // Admin as 'user' for demo
+            chatInput.value = '';
+
+            const botMsg = document.createElement('div');
+            botMsg.className = 'bot-msg chat-message';
+            botMsg.textContent = 'Admin response sent.';
+            chatBody.appendChild(botMsg);
+            scrollToBottom();
+        }
+
+        // Dashboard Functions (Admin View)
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById('sectionTitle').textContent = sectionId.charAt(0).toUpperCase() + sectionId.slice(1);
+            document.querySelectorAll('.sidebar li').forEach(li => li.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (sectionId === 'mood') renderMoodChart();
+            if (sectionId === 'appointments') renderAppointments();
+            if (sectionId === 'chat') renderChatHistory();
+            if (sectionId === 'resources') renderResources();
+            updateOverview();
+        }
+
+        function updateOverview() {
+            document.getElementById('totalUsers').textContent = '1'; // In real: count users
+            const avgMood = moods.length > 0 ? Math.round(moods.reduce((a,b) => a + b.score, 0) / moods.length) : 0;
+            document.getElementById('moodScore').textContent = `${avgMood}%`;
+            document.getElementById('sessionsCount').textContent = chatMessages.length;
+            document.getElementById('appointmentsCount').textContent = appointments.length;
+        }
+
+        let moodChart;
+        function renderMoodChart() {
+            const ctx = document.getElementById('moodChart').getContext('2d');
+            const labels = moods.map(m => m.date);
+            const data = moods.map(m => m.score);
+            if (moodChart) moodChart.destroy();
+            moodChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'User Mood Score',
+                        data: data,
+                        borderColor: '#00796b',
+                        backgroundColor: 'rgba(0, 121, 107, 0.2)',
+                        fill: true
+                    }]
+                },
+                options: { responsive: true, scales: { y: { min: 0, max: 100 } } }
+            });
+            const history = document.getElementById('moodHistory');
+            history.innerHTML = moods.map(m => `<p>User Mood: ${m.date} - ${m.mood} (${m.score}%)</p>`).join('');
+        }
+
+        function renderAppointments() {
+            const tbody = document.querySelector('#appointmentsTable tbody');
+            tbody.innerHTML = '';
+            appointments.forEach((apt, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>User1</td>
+                    <td>${apt.date}</td>
+                    <td>${apt.time}</td>
+                    <td>${apt.doctor}</td>
+                    <td><button onclick="deleteAppointment(${index})">Delete</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            updateOverview();
+        }
+
+        function deleteAppointment(index) {
+            appointments.splice(index, 1);
+            localStorage.setItem('appointments', JSON.stringify(appointments));
+            renderAppointments();
+        }
+
+        function renderChatHistory() {
+            const history = document.getElementById('chatHistory');
+            history.innerHTML = chatMessages.map(msg => `
+                <div style="margin: 8px 0; padding: 8px; border-radius: 8px; background: ${msg.type === 'user-msg' ? '#00796b' : '#b2ebf2'}; color: ${msg.type === 'user-msg' ? 'white' : '#004d40'}">
+                    ${msg.text}
+                </div>
+            `).join('');
+        }
+
+        function renderResources() {
+            const grid = document.getElementById('resourcesGrid');
+            grid.innerHTML = resources.map((res, index) => `
+                <div class="resource-card">
+                    <h3>${res.title}</h3>
+                    <p>${res.desc}</p>
+                    <a href="${res.link}">Learn More</a>
+                    <button onclick="deleteResource(${index})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function addResource() {
+            const title = prompt('Title:');
+            const desc = prompt('Description:');
+            const link = prompt('Link:');
+            if (title && desc && link) {
+                resources.push({ title, desc, link });
+                localStorage.setItem('resources', JSON.stringify(resources));
+                renderResources();
+            }
+        }
+
+        function deleteResource(index) {
+            resources.splice(index, 1);
+            localStorage.setItem('resources', JSON.stringify(resources));
+            renderResources();
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            const newPass = document.getElementById('newPassword').value;
+            if (newPass) {
+                alert('Password updated (demo - in real app, hash and save securely).');
+            }
+        }
+
+        // Initial Load after login
+        function initAdminDashboard() {
+            updateOverview();
+            renderMoodChart();
+            renderAppointments();
+            renderChatHistory();
+            renderResources();
+            if (moods.length === 0) {
+                moods = [{ date: '10/1/2025', mood: 'happy', score: 100 }, { date: '10/2/2025', mood: 'neutral', score: 70 }];
+                localStorage.setItem('moods', JSON.stringify(moods));
+                renderMoodChart();
+            }
+        }
+
+        // Chat Enter Key
+        chatInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
